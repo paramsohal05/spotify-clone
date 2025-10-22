@@ -44,7 +44,7 @@ const companyData=[
       href:""
     },
     {
-      id:4,
+      id:5,
       title:"Vendors",
       href:""
     },
@@ -213,7 +213,7 @@ const Footer = () => {
         <div className='flex gap-4 '>
           {
             socialMediaData.map(({id, tt, href, icon})=>(
-              <div className='flex gap-2  bg-[#272727] p-2 rounded-full h-9'>
+              <div className='flex gap-2  bg-[#272727] p-2 rounded-full h-9' key={id}>
                 <a data-tooltip-id={tt} data-tooltip-place='bottom' data-tooltip-delay-show={300} data-tooltip-variant='light' href={href} target='_blank'>{icon}</a>
                 <Tooltip id={tt} style={{padding:"1px"}}>{tt}</Tooltip>
               </div>

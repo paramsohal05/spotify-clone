@@ -1,60 +1,131 @@
-import React, { useContext, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { albumsData, songsData } from '../assets/assets';
-import {FaSpotify} from "react-icons/fa6";
-import { IoPlayCircleSharp } from "react-icons/io5";
+import React, { useContext, useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { albumsData} from '../assets/albumsData';
+import { songsData } from '../assets/songsData';
 import { Tooltip } from 'react-tooltip';
-import { IoIosAddCircleOutline } from "react-icons/io";
-import { FaCircleCheck } from "react-icons/fa6";
 import { IoIosList } from "react-icons/io";
 import { PlayerContext } from '../Context/PlayerContext';
-import { IoPauseCircleSharp } from "react-icons/io5";
 import toast, { Toaster } from 'react-hot-toast';
-import { BsThreeDots } from "react-icons/bs";
-import { MdReportGmailerrorred } from "react-icons/md";
-import { TfiNewWindow } from "react-icons/tfi";
-import { RxCrossCircled } from "react-icons/rx";
-import { FaRegFolder } from "react-icons/fa6";
-import { IoMdArrowDropright } from "react-icons/io";
 import { CiSearch } from "react-icons/ci";
 import { IoIosAdd } from "react-icons/io";
-import { IoShareOutline } from "react-icons/io5";
 import { LuCopy } from "react-icons/lu";
 import { ImEmbed } from "react-icons/im";
-import { CiCircleQuestion } from "react-icons/ci";
 import { IoReorderThreeOutline } from "react-icons/io5";
 import { IoMdCheckmark } from "react-icons/io";
 import { CiClock2 } from "react-icons/ci";
-import AlbumSongsList from '../components/AlbumComponents/AlbumSongsList';
-
-import { TbTableAlias } from 'react-icons/tb';
+import SongCard2 from '../components/SongCard2';
 import Footer from '../components/Footer';
-
+import Container from '../components/Container';
+import { MdCopyright } from "react-icons/md";
+import { FcSoundRecordingCopyright } from "react-icons/fc";
+import SeeAllBtn from '../components/SeeAllBtn';
+import AlbumItem from '../components/AlbumCard';
+import AddtoLikeBtn from '../components/AddtoLikeBtn';
+import { libraryAlbumiIds } from '../assets/libraryData';
+import PlayBtn from '../components/PlayBtn';
+import ThreeDots from '../components/ThreeDots';
+import { artistsData } from '../assets/artistData';
+import { FaPauseCircle, FaPlayCircle } from 'react-icons/fa';
+import { FaPlaystation } from 'react-icons/fa6';
+import CommonCard from '../components/CommonCard';
+import Heading from '../components/Heading'
 
 
 
 const DisplayAlbum = () => {
-  const {playAlbum, handleAlbumPlay, addedAlbumToLib, setAddedAlbumToLib}=useContext(PlayerContext);
+  const {addedAlbumToLib, setAddedAlbumToLib, setPlayStatus, track,
+    setTrack, handlePlay, playStatus}=useContext(PlayerContext);
   
-
-  const[threeDots, setThreeDots]=useState(false);
+ const [albumData, setAlbumData]=useState()
+ const [albumSongs, setAlbumSongs]=useState()
+ const [artistData, setArtistData]=useState({})
+ const [otherAlbums, setOtherAlbums]=useState()
+  const [activeAlbum, setActiveAlbum]=useState(false)
   const [toggleList, setToggleList]=useState(false);
+  const [toggleThreeDots, setToggleThreeDots]=useState(false)
 
-  const {id}=useParams();
-  
-  
+  const albumId=useParams().id;
+
+ console.log('albumsongs', albumSongs)
+
   const navigate=useNavigate();
 
+  const handleAlbumPlay=()=>{
+    
+   if(!albumData?.songsIds?.includes(track?.id)){
+     setTrack(albumSongs[0])
+     setPlayStatus(true)
+   } else{
+    setPlayStatus(!playStatus)
+   }
+}
+
+
+  
   const handleAddToLib=async()=>{
-      await setAddedAlbumToLib(!addedAlbumToLib);
-      if(addedAlbumToLib===true){
-           toast("Removed from Your Library.")
-      }else{
-        toast("Added to Your Library.",{
-          position:"bottom-center",
-      })
-      }
+    setAddedAlbumToLib(!addedAlbumToLib)
+    
+      
   }
+
+ 
+
+  useEffect(()=>{
+  const findAlbum=async()=>{
+    const albumInfo=albumsData.filter((album)=>album?.id==albumId)[0]
+    setAlbumData(albumInfo)
+  }
+  findAlbum()
+    
+ },[albumId])
+
+
+useEffect(()=>{
+  
+  const fetchAlbumSongs=()=>{
+    if(albumData?.songsIds){
+    const albumSongs=songsData?.filter((song)=>albumData?.songsIds.includes(song.id))
+  setAlbumSongs(albumSongs)}
+  }
+  fetchAlbumSongs()
+},[albumData])
+
+useEffect(()=>{
+  const findArtistData=async()=>{
+    const artist=artistsData?.filter((artist)=>artist?.name===albumData?.singer)
+    setArtistData(artist[0])
+  }
+  findArtistData()
+  
+},[albumData])
+
+useEffect(()=>{
+  
+   const activeSong=albumSongs?.find(song=>song?.id===track?.id)
+   if(activeSong){
+    setActiveAlbum(true)
+   } else{
+    setActiveAlbum(false)
+   }
+},[track, albumSongs])
+
+useEffect(()=>{
+  if(libraryAlbumiIds.includes(albumId)){
+     setAddedAlbumToLib(true)
+  } else{
+    setAddedAlbumToLib(false)
+  }
+},[libraryAlbumiIds, albumId])
+
+useEffect(()=>{
+  const fetchOtherAlbums=()=>{
+    const moreAlbums=albumsData?.filter((album)=>album?.singer===albumData?.singer)
+ const otherAlbums=moreAlbums?.filter((album)=>album?.id!==albumData?.id)
+ setOtherAlbums(otherAlbums)
+  }
+ fetchOtherAlbums()
+},[albumData])
+
   return (
     <>
     {/* window */}
@@ -65,20 +136,30 @@ const DisplayAlbum = () => {
       }
 
     }}/>
-     <div className='flex flex-col gap-6 py-6 w-full h-full' >
+    <Container className='flex flex-col gap-6 py-6 w-full h-full text-white' >
        {/* row1 */}
-       <div className='flex gap-3'>
-         <img src={albumsData[id].image} className='w-32 rounded-md'/>
+       <div className='flex gap-4'>
+         <img src={albumData?.image} alt='albumPoster' className='w-60 h-60 rounded-md hover:scale-105 duration-200'/>
          <div className='flex flex-col gap-2'>
-          <p className='font-semibold'>Playlist</p>
-          <h1 className='text-5xl font-bold'>{albumsData[id].name}</h1>
-          <p className='text-sm text-slate-300'>Your weekly update of the most played tracks right now- Global.</p>
-          <p className='flex gap-1 text-sm text-slate-400'>
-            <FaSpotify size={"22px"} className='text-green-500 bg-black rounded-full'/>
-            <b className='hover:underline cursor-pointer text-sm text-white'>Spotify</b>
-            <span >&#8226; 2,17,230 saves</span>
-            <span>&#8226; about 2 hr 30 min</span>
-            <span>&#8226; 1 new entry</span>
+          <p className='font-semibold mb-12 mt-3 text-white'>
+            {
+              albumData?.totalSongs===1? 'Single': 'Album'
+            }
+          </p>
+          <h1 className='text-6xl font-bold text-white'>{albumData?.name}</h1>
+          <p className='flex gap-1 text-sm text-slate-400 mt-5 items-center'>
+            <img src={albumData?.singerImage} alt='singerImage'
+            className='w-10 h-10 rounded-full' data-tooltip-id={albumData?.singer}
+            title={albumData?.singer}/>
+            <Link to={`/artist/${artistData?.id}`}
+            className='hover:underline cursor-pointer text-sm text-white'>
+              {albumData?.singer}
+            </Link>
+            <span data-tooltip-id={albumData?.id} 
+            title={albumData?.releaseDate}>
+              &#8226;{albumData?.releaseYear}
+            </span>
+            <span>&#8226;{albumData?.totalSongs} songs, {albumData?.totalAlbumDuration}</span>
           </p>
          </div>
        </div>
@@ -87,41 +168,57 @@ const DisplayAlbum = () => {
         {/* left icons */}
         <div className='flex items-center gap-4'>
           {/* playpauseicon */}
-          <div onClick={handleAlbumPlay} className='cursor-pointer hover:scale-105 duration-150 '>
-            
-            <a data-tooltip-id={`${playAlbum? "pause":"play"}`} className='text-green-600 hover:text-green-500 bg-black'>
-              {playAlbum?
-              <IoPauseCircleSharp size={"55px"} />
-             :
-             <IoPlayCircleSharp size={"55px"} />
-             }
-            </a>
-            <Tooltip id={`${playAlbum? "pause":"play"}`} style={{padding:"1px"}}>
-              <p>{playAlbum? "Pause":"Play"} {albumsData[id].name}</p>
-            </Tooltip>
-            
-          </div>
+           <div className='text-green-600 cursor-pointer hover:scale-105 duration-150' onClick={handleAlbumPlay}>
+              {
+              !albumData?.songsIds?.includes(track?.id)? 
+              <div>
+                <a data-tooltip-id={`play${albumData?.name}by${albumData?.singer}`} data-tooltip-delay-show={500}>
+                  <FaPlayCircle size={"50px"}/>
+                </a>
+                <Tooltip id={`play${albumData?.name}by${albumData?.singer}`} style={{padding:'2px'}}>
+                  <p>Play {albumData?.name}</p>
+                </Tooltip>
+              </div>
+              :
+              <div>
+                {
+                  playStatus? 
+                  <div>
+                     <a data-tooltip-id={`pause${albumData?.name}by${albumData?.singer}`} data-tooltip-delay-show={500}>
+                  <FaPauseCircle size={"50px"}/>
+                </a>
+                <Tooltip id={`pause${albumData?.name}by${albumData?.singer}`} style={{padding:'2px'}}>
+                  <p>Pause {albumData?.name}</p>
+                </Tooltip>
+                  </div>
+                  :
+                   <div>
+                      <a data-tooltip-id={`active${albumData?.name}by${albumData?.singer}`} data-tooltip-delay-show={500}>
+                  <FaPlaystation size={"50px"}/>
+                </a>
+                <Tooltip id={`active${albumData?.name}by${albumData?.singer}`} style={{padding:'2px'}}>
+                  {
+                    albumData?.songsIds?.length>1 ? <p>Active Album</p> :<p>Active Single</p>
+                  }
+                </Tooltip>
+                   </div>
+                }
+              </div>
+            }
+           </div>
+
+
+
+
           {/* save to library */}
-          <div  onClick={handleAddToLib} className='cursor-pointer hover:scale-105 duration-150 '>
-            <Toaster/>
-            <a data-tooltip-id={`${addedAlbumToLib? "remove":"library"}`} >
-              {addedAlbumToLib?
-              <FaCircleCheck className=' text-green-600 hover:text-green-500 bg-black rounded-full' size={"35px"} />
-             :
-             <IoIosAddCircleOutline className='text-slate-400 hover:text-white' size={"30px"} />
-             }
-            </a>
-            <Tooltip id={`${addedAlbumToLib? "remove":"library"}`} style={{padding:"1px"}}>
-              <p>{addedAlbumToLib? "Remove from Your Library":"Save to Your Library"} </p>
-            </Tooltip>
-            
-          </div>
+            <AddtoLikeBtn handleAddToLib={handleAddToLib} addedAlbmSngToLib={addedAlbumToLib}
+            ttContent={["Remove from Your Library", "Save To Your Library",]}
+            ttId={["remove","library"]}/>
           {/* threedots */}
-          <div className=' relative'>
-             <a onClick={()=>setThreeDots(!threeDots)} className='text-slate-400 hover:text-white cursor-pointer hover:scale-105 duration-150' data-tooltip-id='threedots'><BsThreeDots size={"25px"}/></a>
-             <Tooltip id='threedots'><p>More options for {albumsData[id].name}</p></Tooltip>
-             <ThreeDots threeDots={threeDots} addedAlbumToLib={addedAlbumToLib} handleAddToLib={handleAddToLib}/>
-          </div>
+          <ThreeDots albumSongData={albumData} toggleThreeDots={toggleThreeDots} 
+          setToggleThreeDots={setToggleThreeDots} handleAddAlbmSngToLib={handleAddToLib}
+          addedAlbmSngToLib={addedAlbumToLib} setAddedAlbmSngToLib={setAddedAlbumToLib}
+          />
           
           
         </div>
@@ -139,7 +236,6 @@ const DisplayAlbum = () => {
        <div className='text-gray-400 px-9 flex items-center justify-between py-3 border-b-[0.1px] border-slate-600'>
          <p><b className='mr-4'>#</b>Title</p>
          <p className='ml-16'>Album</p>
-         <p>Date added</p>
          <div className='mr-6'>
          <a data-tooltip-id='duration'><CiClock2 className='text-gray-400' size={"22px"}/></a>
          <Tooltip id='duration' style={{padding:"1px"}}>Duration</Tooltip>
@@ -148,95 +244,55 @@ const DisplayAlbum = () => {
        </div>
        {/* row4 */}
        <div className='flex flex-col gap-2'>
+       
        {
-          songsData.map((items)=>
-          <AlbumSongsList items={items} key={items.id}/>)
+          albumSongs?.map((item, index)=>
+          <SongCard2 song={item} key={item.id} releaseDate={albumData?.releaseDate} index={index}/>)
          }
+       </div>
+       {/* album date and label detail  */}
+       <div>
+         <p className='text-gray-400'>
+          {albumData?.releaseDate}</p>
+          {/* copyright for composition */}
+         <p className='flex gap-1 items-center text-xs text-gray-400'>
+          <MdCopyright/>
+          <span>{albumData?.releaseYear} {albumData?.labelBy}</span>
+          </p>
+          {/* copyright for sound recording */}
+          <p className='flex gap-1 items-center text-xs text-gray-400'>
+          <FcSoundRecordingCopyright/>
+          <span>{albumData?.releaseYear} {albumData?.labelBy}</span>
+          </p>
+       </div>
+
+       {/* more by singername */}
+       <div>
+        {/* top headings */}
+        <div className='flex justify-between items-center pr-3'>
+             <Heading title={`More By ${albumData?.singer}`}/>
+             <SeeAllBtn title='See discography'/>
+        </div>
+        {/* 3 album cards */}
+        <div className='grid grid-cols-3 gap-2 mt-4'>
+           {otherAlbums?.map((album)=>
+           <CommonCard cardData={album} key={album.id}/>)
+           }
+        </div>
+        
        </div>
        {/* footer */}
        <Footer/>
-     </div>
-    </>
    
+    </Container>
+    </>
   )
 }
 
 export default DisplayAlbum
 
 
-const ThreeDots=({threeDots, addedAlbumToLib, handleAddToLib})=>{
-    const [toggleFolderDropDown, setToggleFolderDropdown]=useState(false);
-    const [toggleShareDropDown, setToggleShareDropdown]=useState(false);
 
-  const handleExclude=async()=>{
-    await toast('Listening to this playlist will have less impact on your taste profile and recommendations.')
-  }
-  return(
-    <div className={`${threeDots? "flex":"hidden"} flex-col gap-1 absolute top-5  z-auto bg-[#252525] rounded-md w-64 px-1 py-1 text-sm text-slate-100`}>
-      {/* add to library */}
-      <div onClick={handleAddToLib} className='flex items-center gap-2 hover:bg-[#363636] w-full px-2 py-2 rounded-sm '>
-        {
-          addedAlbumToLib?
-          <a className='flex items-center gap-2 '>
-           <FaCircleCheck size={"20px"} className='text-green-600'/>
-          <p>Remove from Your Library</p>
-          </a>
-            
-           :
-           <a className='flex items-center gap-2 '>
-            <IoIosAddCircleOutline size={"20px"} className='text-gray-400'/>
-           <p>Add to Your Library</p>
-           </a>
-           
-        }
-      
-      </div>
-       
-       {/* report */}
-       <a className='flex items-center justify-between hover:bg-[#363636] text-gray-500 w-full px-2 py-2 rounded-sm'  target='_blank' aria-disabled>
-        <span className='flex items-center gap-2'> 
-        < MdReportGmailerrorred size={"20px"} className=''/>
-        <p>Report</p>
-        </span>
-        <TfiNewWindow size={"20px"} />
-        
-       </a>
-       {/* exclude */}
-       <div onClick={handleExclude} className='flex items-center gap-2 hover:bg-[#363636] w-full px-2 py-2 rounded-sm  ' >
-          <RxCrossCircled size={"20px"} className='text-gray-400'/>
-          <p>Exclude from your taste profile</p>
-       </div>
-       {/* Add to folder */}
-       <div onMouseOver={()=>setToggleFolderDropdown(true)} onMouseLeave={()=>setToggleFolderDropdown(false)} className='flex items-center justify-between hover:bg-[#363636] w-full px-2 py-2 rounded-sm relative '>
-        <div className='flex items-center gap-2'>
-        <FaRegFolder size={"20px"} className='text-gray-400'/>
-        <p>Add to folder</p>
-        </div>
-        <IoMdArrowDropright size={"20px"}/> 
-        <FolderDropdown toggleFolderDropDown={toggleFolderDropDown}/>
-       </div>
-       {/* share */}
-       <div onMouseOver={()=>setToggleShareDropdown(true)} onMouseLeave={()=>setToggleShareDropdown(false)} className='flex items-center justify-between hover:bg-[#363636] w-full px-2 py-2 rounded-sm relative '>
-        <div className='flex items-center gap-2'>
-        <IoShareOutline size={"20px"} className='text-gray-400'/>
-        <p>Share</p>
-        </div>
-        <IoMdArrowDropright size={"20px"}/> 
-        <ShareDropdown toggleShareDropDown={toggleShareDropDown}/>
-       </div>
-       {/* recommendations */}
-       <div className='flex items-center gap-2 hover:bg-[#363636] w-full px-2 py-2 rounded-sm  ' >
-          <CiCircleQuestion size={"20px"} className='text-gray-400'/>
-          <p>About recommendations</p>
-       </div>
-       {/* open in desktop */}
-       <div className='flex items-center gap-2 hover:bg-[#363636] w-full px-2 py-2 rounded-sm  ' >
-          <FaSpotify size={"20px"} className='text-gray-400'/>
-          <p>Open in desktop app</p>
-       </div>
-    </div>
-  )
-}
 
 
 const List=({toggleList})=>{

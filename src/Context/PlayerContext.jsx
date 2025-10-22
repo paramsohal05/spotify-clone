@@ -1,5 +1,5 @@
 import { createContext, useEffect, useRef, useState } from "react";
-import { songsData } from "../assets/assets";
+import { songsData } from "../assets/songsData";
 
 
 
@@ -10,13 +10,16 @@ const PlayerContextProvider=(props)=>{
     const audioRef=useRef();
     const seekBg=useRef();
     const seekBar=useRef();
-   
+    
 
     
     const [playAlbum, setPlayAlbum]=useState(false);
     const [addedAlbumToLib, setAddedAlbumToLib]=useState(false);
+    const [addedSongToLib, setAddedSongToLib]=useState(false);
     const [track, setTrack]=useState(songsData[0]);
     const [playStatus, setPlayStatus]=useState(false)
+    
+
     const [time, setTime]=useState({
         currentTime:{
             second:0,
@@ -28,43 +31,45 @@ const PlayerContextProvider=(props)=>{
         }
     })
 
+    
     const handlePlay=()=>{
-        setPlayStatus(!playStatus);
-         if(playStatus===true ){
-            audioRef.current.play();
-         }
-         else{
-          audioRef.current.pause()
-         }
+        if(playStatus===true ){
+        
+        audioRef.current.play();
+        }
+        else{
+          audioRef.current.pause();
+         
+        }
     }
 
-    const playWithId=async (id)=>{
-            setTrack(songsData[id]);
-            audioRef.current.play();
-            setPlayStatus(true);
+    const playWithId=async(id)=>{
+        setTrack(songsData[id]);
+        handlePlay()
+           
+    
     }
+
 
     const handlePrevious= async ()=>{
         
         if(track.id>0){
             setPlayStatus(true)
-           await setTrack(songsData[track.id-1]);
+            setTrack(songsData[track.id-1]);
             await audioRef.current.play();
             
         }
     }
     const handleNext= async ()=>{
+        
         if(track.id<songsData.length-1){
-            await setTrack(songsData[track.id+1]);
+            setPlayStatus(false)
+            setTrack(songsData[track.id+1]);
             await audioRef.current.play();
-            setPlayStatus(true);
         }
     }
 
-    const handleAlbumPlay=()=>{
-        setPlayAlbum(!playAlbum)
-    }
-
+   
     
     
      const seekSong=async (e)=>{
@@ -101,13 +106,12 @@ const PlayerContextProvider=(props)=>{
             track, setTrack,
             playStatus, setPlayStatus,
             time, setTime,
-            handlePlay, 
+            handlePlay,
             playWithId,
             handleNext,
             handlePrevious,
             seekSong,
             playAlbum,setPlayAlbum,
-            handleAlbumPlay,
             addedAlbumToLib, setAddedAlbumToLib,
    } 
    return (

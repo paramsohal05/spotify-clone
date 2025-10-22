@@ -6,7 +6,7 @@ import { PiBrowsersLight } from "react-icons/pi";
 import { Tooltip } from 'react-tooltip';
 import { MdOutlineArrowCircleDown } from "react-icons/md";
 import { GoBell } from "react-icons/go";
-import geet from '../assets/geet.jpg';
+import geet from '../assets/Images/geet.jpg';
 import { MdOpenInNew } from "react-icons/md";
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -92,7 +92,7 @@ const Navbar = () => {
                 <p>Param </p>
             </Tooltip>
             {/* popover */}
-            <div className={`${openProfile? "flex": "hidden"} px-1 py-1 absolute top-14 right-1 bg-[#272727] w-52 rounded-md`}>
+            <div className={`${openProfile? "flex": "hidden"} px-1 py-1 absolute top-14 right-1 bg-[#272727] w-52 rounded-md z-50`}>
                 <ul className='w-full flex flex-col  gap-2'>
                     <li className='p-2 hover:bg-[#363636] rounded-sm cursor-pointer' target='_blank'>
                         <a className='flex justify-between items-center '>

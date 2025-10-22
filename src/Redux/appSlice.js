@@ -11,6 +11,7 @@ export const appSlice=createSlice({
          playSong:false,
          openAlbumThreeDot:false,
          openHome:false,
+        
 
          
 
@@ -45,8 +46,8 @@ export const appSlice=createSlice({
         },
         setOpenHome:(state, action)=>{
             state.openAlbumThreeDot=action.payload
-        }
-        
+        },
+    
 
 
     }

@@ -1,11 +1,11 @@
-import React, { useContext, useState } from 'react'
-import { songsData } from '../assets/assets'
+import React, { useContext, useEffect, useState } from 'react'
+import { songsData } from '../assets/songsData'
 import { IoAddCircleOutline } from "react-icons/io5";
 import { Tooltip } from 'react-tooltip';
 import { IoIosShuffle } from "react-icons/io";
 import { MdSkipPrevious } from "react-icons/md";
-import { BsFillPlayCircleFill } from "react-icons/bs";
-import { FaPauseCircle } from "react-icons/fa";
+import { BsFillPauseCircleFill, BsFillPlayCircleFill } from "react-icons/bs";
+import { FaPauseCircle, FaPlayCircle } from "react-icons/fa";
 import { MdSkipNext } from "react-icons/md";
 import { IoMdRepeat } from "react-icons/io";
 import { MdOutlineRepeatOne } from "react-icons/md";
@@ -19,19 +19,23 @@ import { CgMiniPlayer } from "react-icons/cg";
 import { AiOutlineFullscreen } from "react-icons/ai";
 import { useSelector } from 'react-redux';
 import { PlayerContext } from '../Context/PlayerContext';
+import { Link } from 'react-router-dom';
+import { FaCircleCheck } from 'react-icons/fa6';
+import AddtoLikeBtn from './AddtoLikeBtn';
 
 
 
 const Player = () => {
   const {loggedIn}=useSelector(store=>store.app)
    
-  const {seekBg, seekBar, playStatus, setPlayStatus, audioRef, track, time, handlePrevious, handleNext, seekSong}=useContext(PlayerContext)
+  const {seekBg, seekBar, playStatus, setPlayStatus, audioRef, track, time, handlePrevious, handleNext, seekSong, handlePlay,
+    pauseWithId, addedSongToLib, setAddedSongToLib}=useContext(PlayerContext)
+    console.log("Plyer Contextr", useContext(PlayerContext))
 
 
   const [shuffle, setShuffle]=useState(false);
   
-  const [repeat, setRepeat]=useState(false);
-  const [playingView, setPlayingView]=useState(false);
+  const [repeat, setRepeat]=useState(false)
   const [lyrics, setLyrics]=useState(false);
   const [queue, setQueue]=useState(false);
   const [connectDevice, setConnectDevice]=useState(false);
@@ -39,25 +43,26 @@ const Player = () => {
   const prev=false;
   const next=false;
 
+  const handleAddToLib=()=>{
+    setAddedSongToLib(!addedSongToLib)
+  }
+
 
   const handleShuffle=()=>{
     setShuffle(!shuffle)
   }
    
+ const changePlayStatus=()=>{
+  setPlayStatus(!playStatus);
 
+ }
+
+ useEffect(()=>{
+  handlePlay()
+ },[changePlayStatus])
   
   
-  const handlePlay=async()=>{
-    await setPlayStatus(!playStatus);
-     if(playStatus===true ){
-      await audioRef.current.play();
-       
-     }
-     else{
-      await audioRef.current.pause();
-      
-     }
-}
+  
   
 
   const handleRepeat=()=>{
@@ -65,8 +70,9 @@ const Player = () => {
 }
 
 const handlePlayingView=()=>{
-  setPlayingView(!playingView)
+  setPlayStatus(!playStatus)
 }
+
 const handleLyrics=()=>{
   setLyrics(!lyrics)
 }
@@ -114,9 +120,9 @@ const handleFullScreen=()=>{
     {
       id:3,
       ttId:"play",
-      icon:[<BsFillPlayCircleFill  size={"30px"} />, <FaPauseCircle size={"30px"}/>],
-      ttContent:["Play", "Pause"],
-      Click:handlePlay,
+      icon:[<FaPauseCircle size={"30px"} />, <BsFillPlayCircleFill size={"30px"}/>],
+      ttContent:["Pause", "Play"],
+      Click:changePlayStatus,
       uState:playStatus
       
     },
@@ -148,7 +154,7 @@ const handleFullScreen=()=>{
       icon:[<AiOutlinePlaySquare size={"20px"} className='text-green-600'/>,  <AiOutlinePlaySquare size={"20px"} className='text-slate-300 hover:text-white'/>],
       ttContent:[ "Now playing view", "Now playing view",],
       Click:handlePlayingView,
-      uState:playingView
+      uState:playStatus
       
     },
     {
@@ -196,14 +202,18 @@ const handleFullScreen=()=>{
       {/* LEFT PART */}
       <div className='flex items-center gap-4'>
         <img  className="w-14 h-14 position-cover rounded-md cursor-pointer" src={track.image} alt='song image'/>
-        <div>
-           <h1 className='hover:underline cursor-pointer'>{track.name}</h1>
-           <p className='hover:underline text-xs text-slate-300 hover:text-white cursor-pointer'>{track.singer}</p>
+        <div className='flex flex-col gap-1'>
+           <Link to={`/song/${track?.id}`}
+           className='hover:underline cursor-pointer text-sm'>{track.name}</Link>
+           <Link to={`/singer/${track?.singer}`}
+           className='hover:underline text-xs text-slate-300 hover:text-white cursor-pointer'>
+            {track.singer}
+          </Link>
         </div>
-        <a data-tooltip-id='add' className='text-slate-300 hover:text-white'><IoAddCircleOutline size={"20px"}/></a>
-        <Tooltip id='add' className='font-bold'>
-           <p>Add to Liked Songs</p>
-        </Tooltip>
+          <AddtoLikeBtn handleAddToLib={handleAddToLib} 
+          addedAlbmSngToLib={addedSongToLib} 
+          ttContent={['Remove From Liked Songs', 'Add to Liked Song', ]}
+          ttId={["Liked", "Disliked"]}/>
         
       </div>
       {/* middle part */}
